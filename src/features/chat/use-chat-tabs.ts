@@ -219,7 +219,7 @@ export function useChatTabs({
           label: meta?.customTitle || meta?.title || t("chat.newChat"),
           streaming: tabStreaming[index] ?? false,
           retrying: tabRetrying[index] ?? false,
-          unseen: unseen[`${tab.engine}/${tab.sessionId}`] ?? false,
+          unseen: Boolean(unseen[`${tab.engine}/${tab.sessionId}`]),
           tab,
         };
       }),

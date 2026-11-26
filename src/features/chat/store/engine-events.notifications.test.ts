@@ -74,6 +74,7 @@ describe("engine-events notifications", () => {
       deps,
     );
     expect(notifications.notifyTurnComplete).toHaveBeenCalledWith(KEY, "hello world", false);
+    expect(deps.markUnseenIfBackground).toHaveBeenCalledWith(KEY, true);
     expect(notifications.notifyInterrupted).not.toHaveBeenCalled();
     expect(notifications.notifyTurnError).not.toHaveBeenCalled();
   });
@@ -85,8 +86,20 @@ describe("engine-events notifications", () => {
       deps,
     );
     expect(notifications.notifyTurnComplete).not.toHaveBeenCalled();
+    expect(deps.markUnseenIfBackground).toHaveBeenCalledWith(KEY, false);
     expect(notifications.notifyInterrupted).not.toHaveBeenCalled();
     expect(notifications.notifyTurnError).not.toHaveBeenCalled();
+  });
+
+  it("does not count a turn waiting for an answer as a completed task", () => {
+    const { deps } = createDeps(false);
+    handleEngineEvents([
+      { runId: "r-1", sessionId: "s-1", engine: "claude", seq: 3, kind: "question", data: {
+        requestId: "question-1", input: { questions: [{ question: "继续吗？", header: "确认", options: [] }] },
+      } },
+      { runId: "r-1", sessionId: "s-1", engine: "claude", seq: 4, kind: "done", data: { usage: null } },
+    ], deps);
+    expect(deps.markUnseenIfBackground).toHaveBeenCalledWith(KEY, false);
   });
 
   it("does NOT trigger notifications onError when user manually interrupted", () => {
@@ -116,6 +129,7 @@ describe("engine-events notifications", () => {
       deps,
     );
     expect(notifications.notifyTurnError).toHaveBeenCalledWith(KEY, "401 Unauthorized");
+    expect(deps.markUnseenIfBackground).toHaveBeenCalledWith(KEY);
     expect(notifications.notifyInterrupted).not.toHaveBeenCalled();
   });
 

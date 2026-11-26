@@ -22,6 +22,7 @@ import { ipc } from "@/lib/ipc";
 import { isWeb } from "@/lib/platform";
 import { readStoredBool } from "@/lib/storage";
 import { WEB_ACCESS_AUTO_START_KEY } from "@/features/settings/web-access-keys";
+import { startTaskbarBadge } from "@/features/chat/taskbar-badge";
 import { NativeTitleTooltip } from "@/components/base/tooltip/native-title-tooltip";
 
 // Settings is a rare route; load it on demand so startup ships less JS.
@@ -45,6 +46,7 @@ export default function App() {
 }
 
 function MainApp() {
+  useEffect(() => startTaskbarBadge(), []);
   // Startup theme/language init lives in bootstrap.tsx; only the
   // theme-change listeners (with their own cleanup) are registered here.
   useEffect(() => bindThemeChangePersistence(), []);

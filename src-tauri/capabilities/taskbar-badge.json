@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "taskbar-badge",
+  "description": "Allow only the main desktop window to show unread completions on its taskbar icon.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:window:allow-set-overlay-icon"
+  ]
+}

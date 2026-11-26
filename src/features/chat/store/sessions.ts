@@ -57,7 +57,7 @@ import {
   type AgentTaskStepState,
 } from "../components/agent-task-steps";
 
-function omitKey(rec: Record<string, boolean>, key: string) {
+function omitKey<T>(rec: Record<string, T>, key: string) {
   const next = { ...rec };
   delete next[key];
   return next;
@@ -434,7 +434,7 @@ export interface SessionDeps {
   ) => void;
   forgetClosedTab: (key: string) => void;
   drainQueue: (key: string) => void;
-  markUnseenIfBackground: (key: string) => void;
+  markUnseenIfBackground: (key: string, completed?: boolean) => void;
   /** 一轮结束后的复盘计数钩子（store.ts 接记忆模块）。 */
   turnSettled: (key: string) => void;
 }
@@ -1058,7 +1058,9 @@ export function createSessionActions(
           ? s.openTabs.map((t) => (t === stored ? tab : t))
           : [...s.openTabs, tab];
         persistTabs(openTabs, tab);
-        const unseen = key in s.unseen ? omitKey(s.unseen, key) : s.unseen;
+        // Successful completions are read only after the conversation is visible
+        // in a focused window; programmatic tab selection can happen in background.
+        const unseen = s.unseen[key] === true ? omitKey(s.unseen, key) : s.unseen;
         return { openTabs, active: tab, unseen, activeEngine: engine };
       });
       // A selection restores the session whether or not its messages are

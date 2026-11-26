@@ -1,4 +1,5 @@
 import { ipc } from "@/lib/ipc";
+import { isSessionBeingViewed } from "../session-attention";
 import { errorText } from "@/lib/errors";
 import { newId } from "@/lib/id";
 import i18n from "@/lib/i18n";
@@ -156,7 +157,7 @@ export function createMessagingActions(
   /** After a turn ends, send the oldest queued message for that session. */
   drainQueue: (key: string) => void;
   /** Flag a finished background session for the sidebar's unseen dot. */
-  markUnseenIfBackground: (key: string) => void;
+  markUnseenIfBackground: (key: string, completed?: boolean) => void;
 } {
   const { set, get, loadHistoryPage, subscribe } = deps;
   // A replacement turn can reset the session's shared interrupted flag.
@@ -667,14 +668,15 @@ export function createMessagingActions(
   }
 
   /** Flag a finished background session as unseen so the sidebar shows the
-   * green dot until the user opens it; the watched active tab never flags. */
-  function markUnseenIfBackground(key: string) {
+   * green dot until the user opens it. Completed turns also drive the taskbar. */
+  function markUnseenIfBackground(key: string, completed = false) {
     const active = get().active;
     const activeKey = active
       ? sessionKey(active.engine, active.sessionId, active.workspacePath)
       : null;
-    if (key === activeKey) return;
-    set((s) => (s.unseen[key] ? {} : { unseen: { ...s.unseen, [key]: true } }));
+    if (completed ? isSessionBeingViewed(key) : key === activeKey) return;
+    const activity = completed ? "completed" : true;
+    set((s) => (s.unseen[key] === activity ? {} : { unseen: { ...s.unseen, [key]: activity } }));
   }
 
   /** After a turn ends, send the oldest queued message for that session. */

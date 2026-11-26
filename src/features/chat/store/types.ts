@@ -101,8 +101,9 @@ export interface ChatStore {
    *  后端串行化（`fork_session_blocking`）。 */
   forkingByKey: Record<string, true>;
   /** Sessions with activity the user has not opened yet (sidebar green dot),
-   * keyed `${engine}/${sessionId}` like the sidebar thread id. In-memory only. */
-  unseen: Record<string, boolean>;
+   * keyed `${engine}/${sessionId}` like the sidebar thread id. "completed"
+   * identifies successful unread turns for the taskbar count. In-memory only. */
+  unseen: Record<string, boolean | "completed">;
   drafts: Record<string, string>;
   /** Pending image attachments per session key. Keyed like `drafts` because a
    * single ChatConversation instance serves every session the tab strip and

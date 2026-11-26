@@ -170,7 +170,7 @@ export function useChatSidebar({
                 pinned: s.pinned,
                 streaming: streamingById.get(`${s.engine}/${s.sessionId}`) ?? false,
                 retrying: retryingById.get(`${s.engine}/${s.sessionId}`) ?? false,
-                unseen: unseen[`${s.engine}/${s.sessionId}`] ?? false,
+                unseen: Boolean(unseen[`${s.engine}/${s.sessionId}`]),
               },
             ];
           }),
